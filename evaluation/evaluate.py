@@ -1,84 +1,40 @@
-import torch
+"""Measure retrieval quality and brute-force search latency on the saved embeddings."""
+import argparse
+import sys
 import time
-import math
+from pathlib import Path
 
-EMBED_PATH = "val_embeddings.pt"
-data = torch.load(EMBED_PATH)
+import torch
+import torch.nn.functional as F
 
-img_embeds = data["image_embeds"]
-txt_embeds = data["text_embeds"]
-
-# Normalize (important for cosine similarity)
-img_embeds = img_embeds / img_embeds.norm(dim=1, keepdim=True)
-txt_embeds = txt_embeds / txt_embeds.norm(dim=1, keepdim=True)
-
-# Similarity matrix
-sim = img_embeds @ txt_embeds.T   # [N, N]
-N = sim.size(0)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from multimodal_ssl import config
+from multimodal_ssl.metrics import print_metrics, retrieval_metrics
 
 
-def recall_at_k(similarity, k):
-    correct = 0
-    for i in range(N):
-        topk = similarity[i].topk(k).indices
-        if i in topk:
-            correct += 1
-    return correct / N
-
-def mean_average_precision(similarity):
-    APs = []
-    for i in range(N):
-        scores = similarity[i]
-        ranking = scores.argsort(descending=True)
-
-        # Find rank of correct item
-        rank = (ranking == i).nonzero(as_tuple=True)[0].item()
-
-        # Since only 1 relevant item:
-        AP = 1.0 / (rank + 1)
-        APs.append(AP)
-
-    return sum(APs) / len(APs)
-
-def ndcg_at_k(similarity, k=10):
-    ndcgs = []
-    for i in range(N):
-        scores = similarity[i]
-        ranking = scores.argsort(descending=True)
-
-        # Find rank of correct item
-        rank = (ranking == i).nonzero(as_tuple=True)[0].item()
-
-        if rank < k:
-            dcg = 1.0 / math.log2(rank + 2)
-        else:
-            dcg = 0.0
-
-        # Ideal DCG = 1 (relevant item at position 0)
-        idcg = 1.0
-
-        ndcgs.append(dcg / idcg)
-
-    return sum(ndcgs) / len(ndcgs)
-
-def measure_latency(similarity_matrix):
-    start = time.time()
-
-    for i in range(N):
-        _ = similarity_matrix[i].topk(10)
-
-    end = time.time()
-    avg_latency = (end - start) / N
-
-    return avg_latency
+def measure_latency(queries, items, num_queries=100, k=10):
+    """Average seconds to score one query against every item and take the top k."""
+    start = time.perf_counter()
+    for query in queries[:num_queries]:
+        (items @ query).topk(k)
+    return (time.perf_counter() - start) / min(num_queries, len(queries))
 
 
-print("Recall@1:", recall_at_k(sim, 1))
-print("Recall@5:", recall_at_k(sim, 5))
-print("Recall@10:", recall_at_k(sim, 10))
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--embeddings", default=config.VAL_EMBEDDINGS)
+    args = parser.parse_args()
 
-print("mAP:", mean_average_precision(sim))
-print("nDCG@10:", ndcg_at_k(sim, 10))
+    data = torch.load(args.embeddings, map_location="cpu")
+    img_embeds = F.normalize(data["image_embeds"], dim=1)
+    txt_embeds = F.normalize(data["text_embeds"], dim=1)
 
-latency = measure_latency(sim)
-print(f"Latency per query (flat brute-force): {latency*1000:.4f} ms")
+    print_metrics("Image to caption:", retrieval_metrics(img_embeds, txt_embeds))
+    print_metrics("Caption to image:", retrieval_metrics(txt_embeds, img_embeds))
+
+    latency = measure_latency(txt_embeds, img_embeds)
+    print(f"Latency per query (flat brute-force): {latency * 1000:.4f} ms")
+
+
+if __name__ == "__main__":
+    main()

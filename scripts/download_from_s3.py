@@ -1,53 +1,55 @@
-import os
+"""Download the training CSV and the images from S3, skipping files that already exist."""
+import argparse
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 import boto3
+from botocore.config import Config
 from tqdm import tqdm
 
-# ---------------- CONFIG ----------------
-BUCKET = "sowmi-ssl-project-images"
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from multimodal_ssl import config
 
-CSV_S3_KEY = "resized_224/cc_1m_split_train.csv"
-LOCAL_CSV = "/data/ssl-project/data/cc_1m_split_train.csv"
 
-IMAGE_PREFIX = "train/resized_224/"
-LOCAL_IMAGE_ROOT = "/data/ssl-project/data/images/"
+def download(s3, key, local_path):
+    """Download one object. Returns its size in bytes, or 0 if it was already there."""
+    if local_path.exists():
+        return 0
+    local_path.parent.mkdir(parents=True, exist_ok=True)
+    s3.download_file(config.S3_BUCKET, key, str(local_path))
+    return local_path.stat().st_size
 
-os.makedirs(os.path.dirname(LOCAL_CSV), exist_ok=True)
-os.makedirs(LOCAL_IMAGE_ROOT, exist_ok=True)
 
-# ---------------- S3 CLIENT ----------------
-s3 = boto3.client("s3")
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--split", choices=["train", "val", "all"], default="train")
+    parser.add_argument("--threads", type=int, default=32)
+    args = parser.parse_args()
 
-# ---------------- DOWNLOAD CSV ----------------
-if not os.path.exists(LOCAL_CSV):
-    print(f"Downloading CSV: {CSV_S3_KEY} ...")
-    s3.download_file(BUCKET, CSV_S3_KEY, LOCAL_CSV)
-    print(f"CSV downloaded to {LOCAL_CSV}")
-else:
-    print(f"CSV already exists at {LOCAL_CSV}")
+    s3 = boto3.client("s3", config=Config(max_pool_connections=args.threads))
+    splits = ["train", "val"] if args.split == "all" else [args.split]
 
-# ---------------- DOWNLOAD IMAGES ----------------
-print("Downloading images from S3 ...")
-paginator = s3.get_paginator("list_objects_v2")
-pages = paginator.paginate(Bucket=BUCKET, Prefix=IMAGE_PREFIX)
+    if "train" in splits:
+        download(s3, config.S3_TRAIN_CSV_KEY, config.TRAIN_CSV)
+        print(f"Training CSV is at {config.TRAIN_CSV}")
 
-total_size = 0
-num_files = 0
+    num_files = 0
+    total_bytes = 0
+    paginator = s3.get_paginator("list_objects_v2")
+    with ThreadPoolExecutor(args.threads) as pool, tqdm(desc="Images", unit="img") as progress:
+        for split in splits:
+            for page in paginator.paginate(Bucket=config.S3_BUCKET,
+                                           Prefix=config.S3_IMAGE_PREFIXES[split]):
+                keys = [obj["Key"] for obj in page.get("Contents", [])
+                        if not obj["Key"].endswith("/")]  # skip folders
+                for size in pool.map(lambda key: download(s3, key, config.IMAGE_ROOT / key), keys):
+                    num_files += size > 0
+                    total_bytes += size
+                    progress.update()
 
-for page in pages:
-    for obj in tqdm(page.get("Contents", []), desc="Images"):
-        key = obj["Key"]
-        if key.endswith("/"):  # skip folders
-            continue
+    print(f"Downloaded {num_files} new images ({total_bytes / 1024**2:.2f} MB)")
 
-        local_path = os.path.join(LOCAL_IMAGE_ROOT, key)
-        os.makedirs(os.path.dirname(local_path), exist_ok=True)
 
-        if not os.path.exists(local_path):
-            s3.download_file(BUCKET, key, local_path)
-            size_mb = os.path.getsize(local_path) / (1024 * 1024)
-            total_size += size_mb
-            num_files += 1
-
-print(f"\nDownloaded {num_files} new images")
-print(f"Total disk space used: {total_size:.2f} MB")
-print("All files are on local disk. No images are loaded into RAM.")
+if __name__ == "__main__":
+    main()

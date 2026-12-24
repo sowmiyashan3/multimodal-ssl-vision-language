@@ -1,0 +1,171 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1400" width="1600" height="1400" font-family="Inter, 'Inter Variable', Helvetica, Arial, sans-serif"><defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0.5L10 5L0 9.5z" fill="#2b2a40"/></marker></defs><rect width="1600" height="1400" fill="#fff9f1"/>
+<text x="40" y="72" font-size="40" font-weight="800" fill="#2b2a40" text-anchor="start">Multimodal SSL architecture</text>
+<text x="40" y="106" font-size="20" font-weight="400" fill="#66637e" text-anchor="start">CLIP-style image and caption matching, trained on an Amazon EC2 GPU instance</text>
+<text x="1200" y="62" font-size="16.5" font-weight="600" fill="#66637e" text-anchor="start">Key</text>
+<path d="M1250 57H1305" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="1318" y="63" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="start">data flow</text>
+<path d="M1250 91H1305" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)" stroke-dasharray='8 6'/>
+<text x="1318" y="97" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="start">model update or backup</text>
+<rect x="400" y="140" width="1160" height="790" rx="20" fill="#fffefb" stroke="#8b7cd0" stroke-width="2.5"/>
+<text x="422" y="170" font-size="19" font-weight="700" fill="#7a6bc4" text-anchor="start">Amazon EC2 GPU instance</text>
+<rect x="40" y="150" width="290" height="350" rx="16" fill="#ede8fe" stroke="#8b7cd0" stroke-width="2"/>
+<text x="60" y="180" font-size="19" font-weight="700" fill="#6a58b8" text-anchor="start">Amazon S3 · dataset</text>
+<rect x="60" y="200" width="250" height="84" rx="14" fill="#fff" stroke="#8b7cd0" stroke-width="2"/>
+<text x="185" y="236" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Training images</text>
+<text x="185" y="262" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">train/resized_224</text>
+<rect x="60" y="298" width="250" height="84" rx="14" fill="#fff" stroke="#8b7cd0" stroke-width="2"/>
+<text x="185" y="334" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Training CSV</text>
+<text x="185" y="360" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">captions and image keys</text>
+<rect x="60" y="396" width="250" height="84" rx="14" fill="#fff" stroke="#8b7cd0" stroke-width="2"/>
+<text x="185" y="432" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Validation images</text>
+<text x="185" y="458" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">val/resized_224</text>
+<rect x="420" y="185" width="1120" height="150" rx="16" fill="#fdeadb" stroke="#e5985c" stroke-width="2"/>
+<text x="440" y="213" font-size="19" font-weight="700" fill="#b0652b" text-anchor="start">Data preparation</text>
+<rect x="460" y="228" width="270" height="88" rx="14" fill="#fdeadb" stroke="#e5985c" stroke-width="2"/>
+<text x="595.0" y="266.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">download_from_s3.py</text>
+<text x="595.0" y="292.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">parallel, skips existing files</text>
+<rect x="810" y="228" width="270" height="88" rx="14" fill="#fdeadb" stroke="#e5985c" stroke-width="2"/>
+<text x="945.0" y="266.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Local disk</text>
+<text x="945.0" y="292.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">images and training CSV</text>
+<rect x="1160" y="228" width="340" height="88" rx="14" fill="#fdeadb" stroke="#e5985c" stroke-width="2"/>
+<text x="1330.0" y="266.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Image-caption dataset</text>
+<text x="1330.0" y="292.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">resize to 224 x 224, normalize</text>
+<path d="M310 340H365M310 438H365V272" fill="none" stroke="#2b2a40" stroke-width="2.2"/>
+<path d="M310 242H365V272H453" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M730 272H803" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1080 272H1153" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="420" y="375" width="1120" height="535" rx="16" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="440" y="404" font-size="19" font-weight="700" fill="#3f8a66" text-anchor="start">Contrastive training · train.py</text>
+<path d="M1330 316V355H930V416" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="945" y="404" font-size="16.5" font-weight="600" fill="#66637e" text-anchor="start">image and caption batches</text>
+<rect x="440" y="424" width="760" height="300" rx="14" fill="#ffffff" stroke="#58ae86" stroke-width="2"/>
+<text x="460" y="454" font-size="20" font-weight="700" fill="#2b2a40" text-anchor="start">Dual-encoder model</text>
+<text x="1180" y="454" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="end">one shared 768-dimension space</text>
+<rect x="460" y="475" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="535.0" y="514.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Images</text>
+<text x="535.0" y="540.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">batch of 64</text>
+<path d="M610 520H643" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="650" y="475" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="725.0" y="514.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">ViT-B/16</text>
+<text x="725.0" y="540.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">image encoder</text>
+<path d="M800 520H833" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="840" y="475" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="915.0" y="514.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Projection</text>
+<text x="915.0" y="540.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">linear layer</text>
+<path d="M990 520H1023" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="1030" y="475" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="1105.0" y="514.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Embedding</text>
+<text x="1105.0" y="540.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">L2 normalized</text>
+<path d="M1180 520H1253" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="460" y="608" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="535.0" y="647.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Captions</text>
+<text x="535.0" y="673.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">up to 64 tokens</text>
+<path d="M610 653H643" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="650" y="608" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="725.0" y="647.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">BERT base</text>
+<text x="725.0" y="673.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">[CLS] token</text>
+<path d="M800 653H833" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="840" y="608" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="915.0" y="647.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Projection</text>
+<text x="915.0" y="673.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">linear layer</text>
+<path d="M990 653H1023" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="1030" y="608" width="150" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="1105.0" y="647.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Embedding</text>
+<text x="1105.0" y="673.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">L2 normalized</text>
+<path d="M1180 653H1253" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="1260" y="424" width="260" height="300" rx="14" fill="#ffffff" stroke="#58ae86" stroke-width="2"/>
+<text x="1390" y="454" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Similarity matrix</text>
+<rect x="1313" y="472" width="27" height="27" rx="5" fill="#58ae86"/>
+<rect x="1344" y="472" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1375" y="472" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1406" y="472" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1437" y="472" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1313" y="503" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1344" y="503" width="27" height="27" rx="5" fill="#58ae86"/>
+<rect x="1375" y="503" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1406" y="503" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1437" y="503" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1313" y="534" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1344" y="534" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1375" y="534" width="27" height="27" rx="5" fill="#58ae86"/>
+<rect x="1406" y="534" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1437" y="534" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1313" y="565" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1344" y="565" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1375" y="565" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1406" y="565" width="27" height="27" rx="5" fill="#58ae86"/>
+<rect x="1437" y="565" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1313" y="596" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1344" y="596" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1375" y="596" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1406" y="596" width="27" height="27" rx="5" fill="#d5efe0"/>
+<rect x="1437" y="596" width="27" height="27" rx="5" fill="#58ae86"/>
+<text x="1390" y="660" font-size="16" font-weight="400" fill="#66637e" text-anchor="middle">matching pairs on the diagonal</text>
+<text x="1390" y="684" font-size="16" font-weight="400" fill="#66637e" text-anchor="middle">scaled by a learned</text>
+<text x="1390" y="706" font-size="16" font-weight="400" fill="#66637e" text-anchor="middle">temperature</text>
+<rect x="1260" y="790" width="260" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="1390.0" y="829.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">InfoNCE loss</text>
+<text x="1390.0" y="855.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">both directions, averaged</text>
+<path d="M1390 724V783" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="920" y="790" width="240" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="1040.0" y="829.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">AdamW step</text>
+<text x="1040.0" y="855.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">learning rate 1e-4</text>
+<path d="M1260 835H1167" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1040 790V731" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)" stroke-dasharray='8 6'/>
+<text x="1055" y="764" font-size="16.5" font-weight="600" fill="#66637e" text-anchor="start">updates both encoders</text>
+<rect x="460" y="790" width="330" height="90" rx="14" fill="#fef6d5" stroke="#cfae38" stroke-width="2"/>
+<text x="625.0" y="829.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Checkpoints</text>
+<text x="625.0" y="855.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">latest.pt and one file per epoch</text>
+<path d="M920 835H797" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<text x="858" y="822" font-size="16.5" font-weight="600" fill="#66637e" text-anchor="middle">each epoch</text>
+<rect x="40" y="560" width="290" height="94" rx="14" fill="#f0eef5" stroke="#9a97ae" stroke-width="2"/>
+<text x="185.0" y="601.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Pretrained weights</text>
+<text x="185.0" y="627.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">ImageNet ViT, uncased BERT</text>
+<path d="M330 607H433" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="40" y="788" width="290" height="94" rx="14" fill="#ede8fe" stroke="#8b7cd0" stroke-width="2"/>
+<text x="185.0" y="829.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Amazon S3 · models</text>
+<text x="185.0" y="855.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">checkpoint backup</text>
+<path d="M460 835H337" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)" stroke-dasharray='8 6'/>
+<text x="365" y="822" font-size="16.5" font-weight="600" fill="#66637e" text-anchor="middle">backup</text>
+<rect x="40" y="965" width="1520" height="400" rx="16" fill="#fff" stroke="#9a97ae" stroke-width="2"/>
+<text x="60" y="996" font-size="19" font-weight="700" fill="#66637e" text-anchor="start">Evaluation and retrieval</text>
+<rect x="60" y="1015" width="250" height="90" rx="14" fill="#ede8fe" stroke="#8b7cd0" stroke-width="2"/>
+<text x="185.0" y="1054.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Validation pairs</text>
+<text x="185.0" y="1080.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">10,591 images and captions</text>
+<rect x="60" y="1125" width="250" height="90" rx="14" fill="#fef6d5" stroke="#cfae38" stroke-width="2"/>
+<text x="185.0" y="1164.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Trained model</text>
+<text x="185.0" y="1190.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">latest.pt</text>
+<rect x="385" y="1070" width="260" height="90" rx="14" fill="#e2f6ea" stroke="#58ae86" stroke-width="2"/>
+<text x="515.0" y="1109.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">compute_embeddings.py</text>
+<text x="515.0" y="1135.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">encodes both sides</text>
+<path d="M310 1170H347V1115" fill="none" stroke="#2b2a40" stroke-width="2.2"/>
+<path d="M310 1060H347V1115H378" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="710" y="1070" width="230" height="90" rx="14" fill="#fef6d5" stroke="#cfae38" stroke-width="2"/>
+<text x="825.0" y="1109.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">val_embeddings.pt</text>
+<text x="825.0" y="1135.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">10,591 x 768 each</text>
+<path d="M645 1115H703" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M940 1115H972V1060H1003" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M940 1115H972V1170H1003" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="1010" y="1015" width="240" height="90" rx="14" fill="#ede8fe" stroke="#8b7cd0" stroke-width="2"/>
+<text x="1130.0" y="1054.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">build_faiss_index.py</text>
+<text x="1130.0" y="1080.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">IVF, 100 clusters</text>
+<rect x="1310" y="1015" width="230" height="90" rx="14" fill="#ede8fe" stroke="#8b7cd0" stroke-width="2"/>
+<text x="1425.0" y="1054.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">search_faiss.py</text>
+<text x="1425.0" y="1080.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">top 10 per caption</text>
+<path d="M1250 1060H1303" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="1010" y="1125" width="240" height="90" rx="14" fill="#fdeadb" stroke="#e5985c" stroke-width="2"/>
+<text x="1130.0" y="1164.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">evaluate.py</text>
+<text x="1130.0" y="1190.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">compares every pair</text>
+<rect x="1310" y="1125" width="230" height="90" rx="14" fill="#fde6eb" stroke="#d67d95" stroke-width="2"/>
+<text x="1425.0" y="1164.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Retrieval metrics</text>
+<text x="1425.0" y="1190.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">Recall@K, mAP, nDCG</text>
+<path d="M1250 1170H1303" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<rect x="710" y="1245" width="230" height="90" rx="14" fill="#f0eef5" stroke="#9a97ae" stroke-width="2"/>
+<text x="825.0" y="1284.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">Pretrained ViT + BERT</text>
+<text x="825.0" y="1310.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">no contrastive training</text>
+<rect x="1010" y="1245" width="240" height="90" rx="14" fill="#fdeadb" stroke="#e5985c" stroke-width="2"/>
+<text x="1130.0" y="1284.0" font-size="19" font-weight="700" fill="#2b2a40" text-anchor="middle">baseline_eval.py</text>
+<text x="1130.0" y="1310.0" font-size="16.5" font-weight="400" fill="#66637e" text-anchor="middle">same validation pairs</text>
+<path d="M940 1290H1003" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+<path d="M1250 1290H1425V1222" fill="none" stroke="#2b2a40" stroke-width="2.2" marker-end="url(#a)"/>
+</svg>

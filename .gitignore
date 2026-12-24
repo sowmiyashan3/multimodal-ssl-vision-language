@@ -1,3 +1,19 @@
-venv/*
-data/val/*
-models/*
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+venv/
+.venv/
+
+# Downloaded images and generated CSVs
+/data/val/
+/data/images/
+/data/*_clean.csv
+
+# Model checkpoints and logs. Only weight files are ignored, never source code.
+*.pt
+!/data/val_embeddings.pt
+*.log
+
+# macOS
+.DS_Store

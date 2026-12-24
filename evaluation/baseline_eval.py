@@ -1,76 +1,59 @@
-# baseline_eval.py
+"""Baseline: retrieval with pretrained ViT and BERT, before any contrastive training."""
+import argparse
+import sys
+from pathlib import Path
+
 import torch
-from torch.utils.data import DataLoader
-from torchvision import transforms, models
-from transformers import BertTokenizer, BertModel
-from tqdm import tqdm
-from dataset import ValDataset
 import torch.nn.functional as F
+from torch.utils.data import DataLoader
+from torchvision import models
+from tqdm import tqdm
+from transformers import BertModel, BertTokenizer
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from multimodal_ssl import config
+from multimodal_ssl.dataset import ImageCaptionDataset, build_transform
+from multimodal_ssl.metrics import print_metrics, retrieval_metrics
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
 
-VAL_CSV = "data/cc_1m_split_val.csv"
-IMAGE_ROOT = "data"
-BATCH_SIZE = 128
 
-# ---------------- Transform ----------------
-transform = transforms.Compose([
-    transforms.Resize((224, 224)),
-    transforms.ToTensor(),
-    transforms.Normalize(mean=[0.485,0.456,0.406], std=[0.229,0.224,0.225])
-])
+def parse_args():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--csv", default=config.VAL_CSV)
+    parser.add_argument("--image-root", default=config.IMAGE_ROOT)
+    parser.add_argument("--batch-size", type=int, default=128)
+    parser.add_argument("--num-workers", type=int, default=4)
+    return parser.parse_args()
 
-# ---------------- Dataset & Dataloader ----------------
-dataset = ValDataset(VAL_CSV, IMAGE_ROOT, transform)
-dataloader = DataLoader(dataset, batch_size=BATCH_SIZE, shuffle=False)
 
-# ---------------- Models ----------------
-# Pretrained ViT
-vit = models.vit_b_16(weights='IMAGENET1K_V1')
-vit.heads = torch.nn.Identity()  # remove classifier
-vit.to(DEVICE)
-vit.eval()
+def main():
+    args = parse_args()
+    dataset = ImageCaptionDataset(args.csv, args.image_root, build_transform())
+    dataloader = DataLoader(dataset, batch_size=args.batch_size, num_workers=args.num_workers)
 
-# Pretrained BERT
-tokenizer = BertTokenizer.from_pretrained("bert-base-uncased")
-bert = BertModel.from_pretrained("bert-base-uncased").to(DEVICE)
-bert.eval()
+    vit = models.vit_b_16(weights="IMAGENET1K_V1")
+    vit.heads = torch.nn.Identity()  # remove classifier
+    vit.to(DEVICE).eval()
 
-# ---------------- Compute embeddings ----------------
-all_img_embeds = []
-all_txt_embeds = []
+    tokenizer = BertTokenizer.from_pretrained(config.BERT_NAME)
+    bert = BertModel.from_pretrained(config.BERT_NAME).to(DEVICE).eval()
 
-with torch.no_grad():
-    for images, captions in tqdm(dataloader, desc="Computing embeddings"):
-        images = images.to(DEVICE)
-        img_embeds = vit(images)
-        img_embeds = F.normalize(img_embeds, dim=-1)
-        all_img_embeds.append(img_embeds.cpu())
+    all_img_embeds = []
+    all_txt_embeds = []
+    with torch.no_grad():
+        for images, captions in tqdm(dataloader, desc="Computing embeddings"):
+            all_img_embeds.append(F.normalize(vit(images.to(DEVICE)), dim=-1).cpu())
 
-        enc = tokenizer(list(captions), padding=True, truncation=True,
-                        max_length=64, return_tensors="pt").to(DEVICE)
-        txt_embeds = bert(input_ids=enc.input_ids, attention_mask=enc.attention_mask)
-        txt_embeds = F.normalize(txt_embeds.last_hidden_state[:,0,:], dim=-1)  # CLS token
-        all_txt_embeds.append(txt_embeds.cpu())
+            enc = tokenizer(list(captions), padding=True, truncation=True,
+                            max_length=config.MAX_CAPTION_TOKENS, return_tensors="pt").to(DEVICE)
+            cls = bert(input_ids=enc.input_ids,
+                       attention_mask=enc.attention_mask).last_hidden_state[:, 0, :]
+            all_txt_embeds.append(F.normalize(cls, dim=-1).cpu())
 
-all_img_embeds = torch.cat(all_img_embeds)
-all_txt_embeds = torch.cat(all_txt_embeds)
+    metrics = retrieval_metrics(torch.cat(all_txt_embeds), torch.cat(all_img_embeds))
+    print_metrics("ViT+BERT baseline, caption to image:", metrics)
 
-# ---------------- Compute Recall@K ----------------
-# Compute cosine similarity
-sim_matrix = all_txt_embeds @ all_img_embeds.t()
 
-top1 = torch.topk(sim_matrix, k=1, dim=1).indices
-top5 = torch.topk(sim_matrix, k=5, dim=1).indices
-top10 = torch.topk(sim_matrix, k=10, dim=1).indices
-
-labels = torch.arange(sim_matrix.size(0))
-
-recall1 = (top1.squeeze() == labels).float().mean().item()
-recall5 = (top5 == labels.unsqueeze(1)).any(dim=1).float().mean().item()
-recall10 = (top10 == labels.unsqueeze(1)).any(dim=1).float().mean().item()
-
-print(f"ViT+BERT Baseline:")
-print(f"Recall@1: {recall1:.4f}")
-print(f"Recall@5: {recall5:.4f}")
-print(f"Recall@10: {recall10:.4f}")
+if __name__ == "__main__":
+    main()
